@@ -1,0 +1,173 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  max-width: 980px;
+  margin: 40px auto;
+  padding: 20px;
+  background: #f0f2f5;
+}
+
+h1 {
+  color: #222;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0 14px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+button {
+  background: #4caf50;
+  color: white;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #45a049;
+}
+
+button:disabled {
+  background: #aaa;
+}
+
+.result {
+  margin-top: 30px;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.detected {
+  color: red;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.clean {
+  color: green;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.sentence {
+  padding: 10px 14px;
+  margin: 6px 0;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.hallucinated {
+  background: #ffe0e0;
+  border-left: 4px solid red;
+}
+
+.ok {
+  background: #e0ffe0;
+  border-left: 4px solid green;
+}
+
+.reason {
+  font-size: 12px;
+  color: #888;
+  margin-top: 4px;
+}
+
+.severity-bar-container {
+  background: #eee;
+  border-radius: 10px;
+  height: 16px;
+  margin: 10px 0;
+  width: 100%;
+}
+
+.severity-bar {
+  height: 16px;
+  border-radius: 10px;
+  background: linear-gradient(to right, #f9c74f, #f3722c, #f94144);
+}
+
+.context-box {
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 12px;
+  margin: 10px 0;
+  font-size: 13px;
+  color: #555;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.claim {
+  background: #ffcccc;
+  padding: 4px 10px;
+  margin: 4px;
+  border-radius: 4px;
+  display: inline-block;
+  font-size: 13px;
+}
+
+label {
+  font-weight: bold;
+  color: #444;
+}
+
+.note {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+select {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.summary-box {
+  background: #e8f4fd;
+  padding: 12px;
+  border-radius: 6px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.highlighted-response {
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 10px 0;
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0;
+  font-size: 13px;
+  align-items: center;
+}
+
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-right: 4px;
+}

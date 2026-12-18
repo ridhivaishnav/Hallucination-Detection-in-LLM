@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hallucination Detector ⚡</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>🧠 Hallucination Detector </h1>
+    <p style="color:#555;">Check responses from ChatGPT, Gemini, Claude, llama or any LLM. Results in seconds!</p>
+
+    <form method="POST" onsubmit="showLoading()">
+        <label>Your Prompt / Question:</label>
+        <div class="note">The question you asked</div>
+        <textarea name="prompt" rows="2" placeholder="e.g. Who invented the telephone?">{{ prompt }}</textarea>
+
+        <label>🤖 Auto-Generated AI Response (Groq/Llama):</label>
+        <div class="note">Leave blank — Groq will auto-answer your prompt</div>
+        <textarea name="response" rows="6" placeholder="Leave blank to auto-generate...">{{ response }}</textarea>
+
+        <label>📋 Paste Your LLM Response (ChatGPT / Gemini / any):</label>
+        <div class="note">Paste the answer you got from any AI site to compare</div>
+        <textarea name="chatgpt_response" rows="6" placeholder="Paste ChatGPT, Gemini, or any LLM answer here...">{{ chatgpt_response }}</textarea>
+
+        <label>Context Source:</label><br>
+        <select name="context_mode" onchange="toggleManual()">
+            <option value="auto" {{ 'selected' if context_mode == 'auto' }}>🌐 Auto-fetch from 5 Sources (Wikipedia, DuckDuckGo, News, Wikidata, OpenLibrary)</option>
+            <option value="manual" {{ 'selected' if context_mode == 'manual' }}>✍️ I'll provide my own context</option>
+        </select>
+
+        <div id="manual_context" style="{{ 'display:none' if context_mode != 'manual' else '' }}">
+            <label>Your Context:</label>
+            <textarea name="manual_context_text" rows="4" placeholder="Paste your own context here...">{{ manual_context_text }}</textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">🔍 Detect Hallucinations</button>
+    </form>
+
+    {% if error %}
+    <div class="result" style="border-left: 4px solid orange;">
+        ⚠️ {{ error }}
+    </div>
+    {% endif %}
+
+    {% if result %}
+    <div class="result">
+        <h2>🤖 Groq / Llama Response Analysis</h2>
+
+        {% if result.hallucination_detected %}
+            <div class="detected">🚨 Hallucination Detected!</div>
+        {% else %}
+            <div class="clean">✅ No Hallucinations Detected</div>
+        {% endif %}
+
+        <div style="margin:10px 0;">
+            Severity: <strong>{{ "%.0f"|format(result.severity * 100) }}%</strong>
+            <div class="severity-bar-container">
+                <div class="severity-bar" style="width:{{ "%.0f"|format(result.severity * 100) }}%"></div>
+            </div>
+        </div>
+
+        {% if result.summary %}
+        <div class="summary-box">📝 <strong>Summary:</strong> {{ result.summary }}</div>
+        {% endif %}
+
+        {% if highlighted_response %}
+        <h3>🖍️ Word-Level Highlighting:</h3>
+        <div class="legend">
+            <span><span class="legend-dot" style="background:#ff4444;"></span> Hallucinated words</span>
+            <span><span class="legend-dot" style="background:white;border:1px solid #ccc;"></span> Normal text</span>
+        </div>
+        <div class="highlighted-response">{{ highlighted_response | safe }}</div>
+        {% endif %}
+
+        {% if context_used %}
+        <h3>📚 Sources Used:</h3>
+        <div class="context-box">{{ context_used }}</div>
+        {% endif %}
+
+        <h3>📋 Sentence-by-Sentence Analysis:</h3>
+        {% for s in result.sentences %}
+            <div class="sentence {{ 'hallucinated' if s.hallucinated else 'ok' }}">
+                {{ '❌' if s.hallucinated else '✅' }} {{ s.text }}
+                {% if s.reason %}
+                <div class="reason">💡 {{ s.reason }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        {% if result.hallucinated_claims %}
+        <h3>🔍 Hallucinated Claims:</h3>
+        {% for claim in result.hallucinated_claims %}
+            <span class="claim">{{ claim }}</span>
+        {% endfor %}
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+    {% if chatgpt_result %}
+    <div class="result">
+        <h2>📋 Your Pasted LLM Response Analysis</h2>
+
+        {% if chatgpt_result.hallucination_detected %}
+            <div class="detected">🚨 Hallucination Detected in Pasted Response!</div>
+        {% else %}
+            <div class="clean">✅ No Hallucinations in Pasted Response</div>
+        {% endif %}
+
+        <div style="margin:10px 0;">
+            Severity: <strong>{{ "%.0f"|format(chatgpt_result.severity * 100) }}%</strong>
+            <div class="severity-bar-container">
+                <div class="severity-bar" style="width:{{ "%.0f"|format(chatgpt_result.severity * 100) }}%"></div>
+            </div>
+        </div>
+
+        {% if chatgpt_result.summary %}
+        <div class="summary-box">📝 <strong>Summary:</strong> {{ chatgpt_result.summary }}</div>
+        {% endif %}
+
+        {% if chatgpt_highlighted %}
+        <h3>🖍️ Word-Level Highlighting:</h3>
+        <div class="legend">
+            <span><span class="legend-dot" style="background:#ff4444;"></span> Hallucinated words</span>
+            <span><span class="legend-dot" style="background:white;border:1px solid #ccc;"></span> Normal text</span>
+        </div>
+        <div class="highlighted-response">{{ chatgpt_highlighted | safe }}</div>
+        {% endif %}
+
+        <h3>📋 Sentence-by-Sentence Analysis:</h3>
+        {% for s in chatgpt_result.sentences %}
+            <div class="sentence {{ 'hallucinated' if s.hallucinated else 'ok' }}">
+                {{ '❌' if s.hallucinated else '✅' }} {{ s.text }}
+                {% if s.reason %}
+                <div class="reason">💡 {{ s.reason }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        {% if chatgpt_result.hallucinated_claims %}
+        <h3>🔍 Hallucinated Claims:</h3>
+        {% for claim in chatgpt_result.hallucinated_claims %}
+            <span class="claim">{{ claim }}</span>
+        {% endfor %}
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+    <script>
+        function showLoading() {
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').innerText = '⚡ Analyzing...';
+        }
+        function toggleManual() {
+            var mode = document.querySelector('select[name=context_mode]').value;
+            document.getElementById('manual_context').style.display = mode === 'manual' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
